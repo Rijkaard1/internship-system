@@ -1,3 +1,5 @@
+from django.contrib.auth.models import Group
+from .forms import CustomUserCreationForm
 from django.core.exceptions import PermissionDenied
 from django.shortcuts import render, redirect
 from django.contrib.auth import login, logout, authenticate
@@ -46,3 +48,16 @@ def profile(request):
         groups.append('Superuser')
     role = ', '.join(groups) if groups else 'No role assigned'
     return render(request, 'accounts/profile.html', {'user': user, 'role': role})
+
+def register(request):
+    if request.method == 'POST':
+        form = CustomUserCreationForm(request.POST)
+        if form.is_valid():
+            user = form.save()
+            student_group, _ = Group.objects.get_or_create(name='Student')
+            user.groups.add(student_group)
+            messages.success(request, "Account created! Please log in.")
+            return redirect('login')
+    else:
+        form = CustomUserCreationForm()
+    return render(request, 'accounts/register.html', {'form': form})

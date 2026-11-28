@@ -10,6 +10,6 @@
     {% csrf_token %}
     {{ form.as_p }}
     <button type="submit">Login</button>
-  </form>
+  </form> <p>No account? <a href="{% url 'register' %}">Register here</a></p>
 </body>
 </html>
