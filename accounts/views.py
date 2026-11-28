@@ -31,7 +31,15 @@ def user_logout(request):
 
 @login_required
 def dashboard(request):
-    return render(request, 'accounts/dashboard.html', {'user': request.user})
+    user = request.user
+    group_names = set(user.groups.values_list('name', flat=True))
+    context = {
+        'user': user,
+        'is_admin': user.is_superuser or 'Admin' in group_names,
+        'is_lecturer': 'Lecturer' in group_names,
+        'is_student': 'Student' in group_names,
+    }
+    return render(request, 'accounts/dashboard.html', context)
 
 @login_required
 def lecturer_dashboard(request):

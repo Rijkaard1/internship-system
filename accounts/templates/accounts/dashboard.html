@@ -7,6 +7,34 @@
     <p><strong>{{ message }}</strong></p>
   {% endfor %}
   <p>Hello, {{ user.username }}!</p>
-  <p><a href="{% url 'logout' %}">Logout</a></p>
+
+  {% if is_student %}
+  <div style="border:1px solid #008080; padding:10px; margin:10px 0;">
+    <h2>My Requests</h2>
+    <p>Your internship requests will appear here.</p>
+  </div>
+  {% endif %}
+
+  {% if is_lecturer %}
+  <div style="border:1px solid #1F3A5F; padding:10px; margin:10px 0;">
+    <h2>Review Queue</h2>
+    <p>Student requests waiting for your review will appear here.</p>
+    <p><a href="{% url 'lecturer_dashboard' %}">Open Lecturer Dashboard</a></p>
+  </div>
+  {% endif %}
+
+  {% if is_admin %}
+  <div style="border:1px solid #B00020; padding:10px; margin:10px 0;">
+    <h2>User Controls</h2>
+    <p>Manage user accounts and roles.</p>
+    <p><a href="/admin/accounts/customuser/">Manage Users</a></p>
+  </div>
+  {% endif %}
+
+  {% if not is_student and not is_lecturer and not is_admin %}
+  <p>No role assigned. Please contact the administrator.</p>
+  {% endif %}
+
+  <p><a href="{% url 'profile' %}">My Profile</a> | <a href="{% url 'logout' %}">Logout</a></p>
 </body>
 </html>
