@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html>
+<head><title>My Profile</title></head>
+<body>
+  <h1>My Profile</h1>
+  <table border="1" cellpadding="6">
+    <tr><th>Username</th><td>{{ user.username }}</td></tr>
+    <tr><th>Email</th><td>{{ user.email|default:"-" }}</td></tr>
+    <tr><th>Student ID</th><td>{{ user.student_id|default:"-" }}</td></tr>
+    <tr><th>Faculty</th><td>{{ user.faculty|default:"-" }}</td></tr>
+    <tr><th>Role</th><td>{{ role }}</td></tr>
+  </table>
+  <p><a href="{% url 'dashboard' %}">Back to Dashboard</a> | <a href="{% url 'logout' %}">Logout</a></p>
+</body>
+</html>
