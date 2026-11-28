@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html>
+<head><title>New Internship Request</title></head>
+<body>
+  <h1>New Internship Request</h1>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Submit Request</button>
+  </form>
+  <p><a href="{% url 'request_list' %}">My Requests</a> | <a href="{% url 'dashboard' %}">Dashboard</a></p>
+</body>
+</html>

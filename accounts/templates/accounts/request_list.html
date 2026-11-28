@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head><title>Internship Requests</title></head>
+<body>
+  <h1>{% if is_student and not is_lecturer and not is_admin %}My Requests{% else %}All Internship Requests{% endif %}</h1>
+  {% for message in messages %}
+    <p><strong>{{ message }}</strong></p>
+  {% endfor %}
+  {% if is_student %}
+    <p><a href="{% url 'request_create' %}">+ New Request</a></p>
+  {% endif %}
+  <table border="1" cellpadding="6">
+    <tr><th>Student</th><th>Company</th><th>Position</th><th>Status</th><th>Created</th>{% if is_lecturer or is_admin %}<th>Action</th>{% endif %}</tr>
+    {% for r in requests %}
+    <tr>
+      <td>{{ r.student.username }}</td>
+      <td>{{ r.company_name }}</td>
+      <td>{{ r.position }}</td>
+      <td>{{ r.status }}</td>
+      <td>{{ r.created_at|date:"Y-m-d H:i" }}</td>
+      {% if is_lecturer or is_admin %}
+      <td>
+        {% if r.status == 'Pending' %}
+        <form method="post" action="{% url 'request_review' r.pk 'approve' %}" style="display:inline;">
+          {% csrf_token %}<button type="submit">Approve</button>
+        </form>
+        <form method="post" action="{% url 'request_review' r.pk 'reject' %}" style="display:inline;">
+          {% csrf_token %}<button type="submit">Reject</button>
+        </form>
+        {% else %}-{% endif %}
+      </td>
+      {% endif %}
+    </tr>
+    {% empty %}
+    <tr><td colspan="{% if is_lecturer or is_admin %}6{% else %}5{% endif %}">No requests yet.</td></tr>
+    {% endfor %}
+  </table>
+  <p><a href="{% url 'dashboard' %}">Back to Dashboard</a> | <a href="{% url 'logout' %}">Logout</a></p>
+</body>
+</html>
