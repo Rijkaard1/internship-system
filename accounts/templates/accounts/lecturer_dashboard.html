@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html>
+<head><title>Lecturer Dashboard</title></head>
+<body>
+  <h1>Lecturer Dashboard</h1>
+  <p>Welcome, {{ request.user.username }}. This is the reviewer area.</p>
+  <p><a href="{% url 'dashboard' %}">Back to Dashboard</a> | <a href="{% url 'logout' %}">Logout</a></p>
+</body>
+</html>

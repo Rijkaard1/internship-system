@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html>
+<head><title>Dashboard</title></head>
+<body>
+  <h1>Dashboard</h1>
+  {% for message in messages %}
+    <p><strong>{{ message }}</strong></p>
+  {% endfor %}
+  <p>Hello, {{ user.username }}!</p>
+  <p><a href="{% url 'logout' %}">Logout</a></p>
+</body>
+</html>
