@@ -11,14 +11,14 @@
   {% if is_student %}
   <div style="border:1px solid #008080; padding:10px; margin:10px 0;">
     <h2>My Requests</h2>
-    <p>Your internship requests will appear here.</p>
+    <p><a href="{% url 'request_list' %}">View My Requests</a> | <a href="{% url 'request_create' %}">+ New Request</a></p>
   </div>
   {% endif %}
 
   {% if is_lecturer %}
   <div style="border:1px solid #1F3A5F; padding:10px; margin:10px 0;">
     <h2>Review Queue</h2>
-    <p>Student requests waiting for your review will appear here.</p>
+    <p><a href="{% url 'request_list' %}">Review Student Requests</a></p>
     <p><a href="{% url 'lecturer_dashboard' %}">Open Lecturer Dashboard</a></p>
   </div>
   {% endif %}
