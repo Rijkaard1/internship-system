@@ -29,3 +29,14 @@ class InternshipRequestSerializer(serializers.ModelSerializer):
         fields = ['id', 'student', 'student_username', 'company_name', 'position',
                   'start_date', 'end_date', 'status', 'created_at']
         read_only_fields = ['id', 'student', 'status', 'created_at']
+
+    def validate(self, data):
+        # Challenge C: start_date must be strictly earlier than end_date.
+        # On partial updates (PATCH) use the saved value for a field that was not sent.
+        start = data.get('start_date', getattr(self.instance, 'start_date', None))
+        end = data.get('end_date', getattr(self.instance, 'end_date', None))
+        if start and end and start >= end:
+            raise serializers.ValidationError(
+                {'end_date': 'end_date must be later than start_date.'}
+            )
+        return data
