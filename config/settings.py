@@ -40,7 +40,13 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+
+    # 3rd Party Packages
+    'rest_framework',
+
+    # Local Applications
     'accounts',
+    'internships',
 ]
 
 AUTH_USER_MODEL = 'accounts.CustomUser'
@@ -132,3 +138,16 @@ MAILERS = {
     },
 }
 LOGIN_URL = 'login'
+
+# Django REST Framework (Lab 06)
+# Only logged-in users can use the API. Postman uses Basic Auth,
+# the Browsable API uses the normal session login.
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': [
+        'rest_framework.authentication.SessionAuthentication',
+        'rest_framework.authentication.BasicAuthentication',
+    ],
+    'DEFAULT_PERMISSION_CLASSES': [
+        'rest_framework.permissions.IsAuthenticated',
+    ],
+}
