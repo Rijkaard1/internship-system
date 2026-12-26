@@ -1,4 +1,5 @@
-from rest_framework import serializers, status, viewsets
+from django_filters.rest_framework import DjangoFilterBackend
+from rest_framework import filters, serializers, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from .models import StudentProfile, InternshipRequest
@@ -19,6 +20,10 @@ class StudentProfileViewSet(viewsets.ModelViewSet):
 class InternshipRequestViewSet(viewsets.ModelViewSet):
     queryset = InternshipRequest.objects.select_related('student__user').all()
     serializer_class = InternshipRequestSerializer
+    # Challenge B: ?status=APPROVED filters by status, ?search=TechCorp searches company names.
+    filter_backends = [DjangoFilterBackend, filters.SearchFilter]
+    filterset_fields = ['status']
+    search_fields = ['company_name']
 
     @action(detail=True, methods=['post'], url_path='approve')
     def approve_request(self, request, pk=None):
