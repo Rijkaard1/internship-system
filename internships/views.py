@@ -1,26 +1,43 @@
-from rest_framework import generics
-from .models import InternshipRequest
-from .serializers import InternshipRequestSerializer
+from rest_framework import serializers, status, viewsets
+from rest_framework.decorators import action
+from rest_framework.response import Response
+from .models import StudentProfile, InternshipRequest
+from .serializers import StudentProfileSerializer, InternshipRequestSerializer
 
 
-# GET list of requests & POST new request
-class InternshipRequestListCreateView(generics.ListCreateAPIView):
-    queryset = InternshipRequest.objects.all()
-    serializer_class = InternshipRequestSerializer
-
-    def get_queryset(self):
-        # Challenge B: filter by status, e.g. /api/v1/internships/?status=APPROVED
-        queryset = InternshipRequest.objects.all()
-        status_param = self.request.query_params.get('status')
-        if status_param:
-            queryset = queryset.filter(status=status_param.upper())
-        return queryset
+class StudentProfileViewSet(viewsets.ModelViewSet):
+    queryset = StudentProfile.objects.select_related('user').all()
+    serializer_class = StudentProfileSerializer
 
     def perform_create(self, serializer):
-        serializer.save(student=self.request.user)
+        # The new profile belongs to the logged-in user (one profile per user).
+        if StudentProfile.objects.filter(user=self.request.user).exists():
+            raise serializers.ValidationError({"user": "This user already has a student profile."})
+        serializer.save(user=self.request.user)
 
 
-# GET detail, PUT full update, PATCH partial update, DELETE item
-class InternshipRequestDetailView(generics.RetrieveUpdateDestroyAPIView):
-    queryset = InternshipRequest.objects.all()
+class InternshipRequestViewSet(viewsets.ModelViewSet):
+    queryset = InternshipRequest.objects.select_related('student__user').all()
     serializer_class = InternshipRequestSerializer
+
+    @action(detail=True, methods=['post'], url_path='approve')
+    def approve_request(self, request, pk=None):
+        internship_req = self.get_object()
+        internship_req.status = 'APPROVED'
+        internship_req.save()
+        serializer = self.get_serializer(internship_req)
+        return Response({
+            "message": "Internship request successfully approved.",
+            "data": serializer.data
+        }, status=status.HTTP_200_OK)
+
+    @action(detail=True, methods=['post'], url_path='reject')
+    def reject_request(self, request, pk=None):
+        internship_req = self.get_object()
+        internship_req.status = 'REJECTED'
+        internship_req.save()
+        serializer = self.get_serializer(internship_req)
+        return Response({
+            "message": "Internship request successfully rejected.",
+            "data": serializer.data
+        }, status=status.HTTP_200_OK)
